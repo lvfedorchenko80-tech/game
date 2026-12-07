@@ -124,18 +124,28 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Attributes.cpp" />
+    <ClCompile Include="Base.cpp" />
     <ClCompile Include="Factories.cpp" />
     <ClCompile Include="game.cpp" />
     <ClCompile Include="GameField.cpp" />
     <ClCompile Include="GameFieldIterator.cpp" />
+    <ClCompile Include="NeutralObjects.cpp" />
+    <ClCompile Include="Observer.cpp" />
+    <ClCompile Include="Terrain.cpp" />
+    <ClCompile Include="TerrainMap.cpp" />
     <ClCompile Include="Unit.cpp" />
     <ClCompile Include="Units.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Attributes.h" />
+    <ClInclude Include="Base.h" />
     <ClInclude Include="Factories.h" />
     <ClInclude Include="GameField.h" />
     <ClInclude Include="GameFieldIterator.h" />
+    <ClInclude Include="NeutralObjects.h" />
+    <ClInclude Include="Observer.h" />
+    <ClInclude Include="Terrain.h" />
+    <ClInclude Include="TerrainMap.h" />
     <ClInclude Include="Unit.h" />
     <ClInclude Include="Units.h" />
     <ClInclude Include="UnitTypes.h" />

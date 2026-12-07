@@ -1,151 +1,93 @@
 ﻿#include <iostream>
-#include <vector>
-#include <string>
-#include <utility>
+#include <memory>
+#include <windows.h>
 #include "GameField.h"
 #include "Factories.h"
-#include <windows.h>
+#include "Base.h"
+#include "Terrain.h"
+#include "NeutralObjects.h"
 
 int main() {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
 
-    std::cout << " MMO RPG\n";
+    std::cout << "=== MMO RPG: Работа №2 (База, окружение и взаимодействие) ===\n\n";
 
-    int width, height;
-    size_t maxUnits;
+    GameField field(8, 6, 10);
 
-    std::cout << "Введите ширину поля: ";
-    std::cin >> width;
-    std::cout << "Введите высоту поля: ";
-    std::cin >> height;
-    std::cout << "Введите лимит юнитов: ";
-    std::cin >> maxUnits;
+    
+    ForestTerrain forest;
+    SwampTerrain swamp;
+    MountainTerrain mountain;
 
-    if (width <= 0 || height <= 0) {
-        std::cout << "Некорректные размеры. Используем 5x5 по умолчанию.\n";
-        width = 5;
-        height = 5;
-    }
+    field.getMap().setTerrain(2, 1, &forest, true);
+    field.getMap().setTerrain(3, 2, &swamp, true);
+    field.getMap().setTerrain(4, 3, &mountain, true);
 
-    GameField field(width, height, maxUnits);
-    std::cout << "\nПоле успешно создано!\n";
-    field.print();
+    // 2. Размещение 4 нейтральных объектов
+    field.getMap().setNeutralObject(1, 2, std::make_unique<TreasureChest>(100));
+    field.getMap().setNeutralObject(2, 1, std::make_unique<Altar>());          // Алтарь в лесу
+    field.getMap().setNeutralObject(5, 1, std::make_unique<EnergySource>(50));
+    field.getMap().setNeutralObject(4, 2, std::make_unique<Trap>(200));        // Смертельная ловушка
+
+    // 3. Сценарий 1: Создание базы и найм юнитов через прежние фабрики
+    std::cout << "--- Сценарий 1: База и фабрики ---\n";
+    Base base(0, 0, 500, 10, 300, 3); // Лимит базы: 3 юнита
+    field.setBase(&base);
 
     ArcherFactory archerFact;
-    CrossbowmanFactory crossbowFact;
     SwordsmanFactory swordFact;
-    SpearmanFactory spearFact;
-    GriffinFactory griffinFact;
     PhoenixFactory phoenixFact;
 
-    while (true) {
-        std::cout << "\n1 - Добавить юнит\n";
-        std::cout << "2 - Переместить юнит\n";
-        std::cout << "3 - Удалить юнит\n";
-        std::cout << "0 - Запустить демонстрационные сценарии\n";
-        std::cout << "Ваш выбор: ";
+    Unit* archer = base.createUnit(archerFact, field, 1, 0);
+    Unit* swordsman = base.createUnit(swordFact, field, 0, 1);
+    Unit* phoenix = base.createUnit(phoenixFact, field, 2, 0);
 
-        int choice;
-        std::cin >> choice;
+    // Попытка превысить лимит базы
+    base.createUnit(archerFact, field, 3, 0);
+    field.print();
 
-        if (choice == 0) break;
-
-        if (choice == 1) {
-            std::cout << "Выберите юнита:\n";
-            std::cout << "1-Лучник, 2-Арбалетчик\n";
-            std::cout << "3-Мечник, 4-Копейщик\n";
-            std::cout << "5-Грифон, 6-Феникс\n";
-            int typeChoice;
-            std::cin >> typeChoice;
-
-            int x, y;
-            std::cout << "Введите координаты X (0.." << width - 1 << ") и Y (0.." << height - 1 << "): ";
-            std::cin >> x >> y;
-
-            if (x < 0 || x >= width || y < 0 || y >= height) {
-                std::cout << "Ошибка: координаты вне границ поля.\n";
-                continue;
-            }
-
-            UnitFactory* selectedFactory = nullptr;
-            switch (typeChoice) {
-            case 1: selectedFactory = &archerFact; break;
-            case 2: selectedFactory = &crossbowFact; break;
-            case 3: selectedFactory = &swordFact; break;
-            case 4: selectedFactory = &spearFact; break;
-            case 5: selectedFactory = &griffinFact; break;
-            case 6: selectedFactory = &phoenixFact; break;
-            default: std::cout << "Неверный тип.\n"; continue;
-            }
-
-            if (field.spawnUnit(*selectedFactory, x, y)) {
-                std::cout << "Успешно добавлен: " << field.getUnit(x, y)->getType() << "\n";
-            }
-            else {
-                std::cout << "Не удалось добавить (клетка занята или достигнут лимит юнитов).\n";
-            }
-            field.print();
-        }
-        else if (choice == 2) {
-            int oldX, oldY, newX, newY;
-            std::cout << "Введите текущие координаты юнита (X Y): ";
-            std::cin >> oldX >> oldY;
-            std::cout << "Введите новые координаты юнита (X Y): ";
-            std::cin >> newX >> newY;
-
-            if (field.moveUnit(oldX, oldY, newX, newY)) {
-                std::cout << "Перемещение выполнено.\n";
-            }
-            else {
-                std::cout << "Ошибка перемещения (юнит не найден, выход за границы или клетка занята).\n";
-            }
-            field.print();
-        }
-        else if (choice == 3) {
-            int x, y;
-            std::cout << "Введите координаты юнита для удаления (X Y): ";
-            std::cin >> x >> y;
-            field.removeUnit(x, y);
-            std::cout << "Операция удаления выполнена.\n";
-            field.print();
-        }
+    // 4. Сценарий 2: Перемещение по ландшафту с проверкой TerrainProxy
+    std::cout << "\n--- Сценарий 2: Ландшафт и TerrainProxy ---\n";
+    if (!field.moveUnit(0, 1, 3, 2)) {
+        std::cout << "Мечник остался на (" << swordsman->getX() << "," << swordsman->getY() << ")\n";
     }
+    field.moveUnit(2, 0, 4, 3);
 
-    if (field.empty()) {
-        std::cout << "\nПоле пустое — автоматически заполняем его через фабрики для демонстрации...\n";
-        field.spawnUnit(archerFact, 0, 0);
-        field.spawnUnit(swordFact, 1, 1);
-        field.spawnUnit(phoenixFact, 2, 2);
-        field.print();
-    }
+    // 5. Сценарий 3: Нейтральные объекты, Strategy (с длительностью баффа) и бой юнитов
+    std::cout << "\n--- Сценарий 3: Нейтральные объекты и Strategy ---\n";
+    field.moveUnit(1, 0, 1, 2); // Сундук
+    field.moveUnit(1, 2, 2, 1); // Алтарь -> RangedEmpowerStrategy (+15 атаки на 3 хода)
+    std::cout << "Атака лучника после Алтаря: " << archer->getAttack().getValue()
+        << " (осталось ходов баффа: " << archer->getBuffDuration() << ")"
+        << ", ресурсы: " << archer->getResources() << "\n";
 
-    std::cout << "\nСценарий 1: Глубокое копирование и проверка независимости\n";
+    field.getMap().setNeutralObject(1, 1, std::make_unique<Altar>());
+    field.moveUnit(0, 1, 1, 1); // Алтарь -> MeleeEmpowerStrategy (+10 брони, +5 атаки)
+    std::cout << "Броня мечника после Алтаря: " << swordsman->getArmor().getValue() << "\n";
+
+    // Бой между лучником (2, 1) и мечником (1, 1)
+    field.combat(2, 1, 1, 1);
+    std::cout << "HP мечника после атаки: " << swordsman->getHealth().getValue() << "\n";
+
+    // Лечение мечника у Источника (5, 1) без превышения максимума
+    field.moveUnit(1, 1, 5, 1);
+    field.print();
+
+    // 6. Сценарий 4: Гибель юнита и однократное освобождение лимита базы (Observer)
+    std::cout << "\n--- Сценарий 4: Смертельная ловушка и Observer ---\n";
+    field.moveUnit(2, 1, 4, 2); // Ловушка -> гибель лучника -> уведомление базы
+    std::cout << "Активных юнитов у базы: " << base.getActiveUnitCount() << "/" << base.getMaxUnits() << "\n";
+
+    // 7. Проверка сценариев из Работы №1 (глубокое копирование и итератор)
+    std::cout << "\n--- Проверка совместимости с Работой №1 (Копирование и итератор) ---\n";
     GameField copyField = field;
     field.clear();
-    std::cout << "Оригинальное поле очищено (пусто: " << (field.empty() ? "да" : "нет") << ").\n";
-    std::cout << "Глубокая копия сохранила юнитов (количество: " << copyField.size() << "):\n";
-    copyField.print();
-
-    std::cout << "\nСценарий 2: Обход итератором и массовое усиление атаки (+15 к урону)\n";
-    int attackBonus = 15;
+    std::cout << "Юнитов в оригинале после clear(): " << field.size()
+        << " | Юнитов в копии: " << copyField.size() << "\n";
     for (Unit* u : copyField) {
-        int atkBefore = u->getAttack().getValue();
-        u->buffAttack(attackBonus);
-        int atkAfter = u->getAttack().getValue();
-
-        std::cout << "- " << u->getType() << " на (" << u->getX() << "," << u->getY() << ")"
-            << " | HP: " << u->getHealth().getValue()
-            << " | Броня: " << u->getArmor().getValue()
-            << " | Атака: " << atkBefore << " -> " << atkAfter << "\n";
+        std::cout << " * " << u->getType() << " на (" << u->getX() << "," << u->getY() << ")\n";
     }
 
-    std::cout << "\nСценарий 3: Семантика перемещения \n";
-    GameField movedField = std::move(copyField);
-    std::cout << "Юнитов в старом поле после move: " << copyField.size() << "\n";
-    std::cout << "Юнитов в новом поле после move: " << movedField.size() << "\n";
-    movedField.print();
-
-    std::cout << "\nВыполнено.\n";
     return 0;
 }
