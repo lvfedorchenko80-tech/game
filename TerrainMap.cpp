@@ -1,3 +1,4 @@
+// TerrainMap.cpp
 #include "TerrainMap.h"
 
 TerrainMap::TerrainMap(int width, int height)
@@ -9,6 +10,15 @@ TerrainMap::TerrainMap(int width, int height)
         neutrals_[y].resize(width_);
         for (int x = 0; x < width_; ++x) {
             grid_[y][x] = std::make_unique<TerrainProxy>(&plains_, false);
+        }
+    }
+}
+
+void TerrainMap::setLogger(std::shared_ptr<ILogger> logger) {
+    for (int y = 0; y < height_; ++y) {
+        for (int x = 0; x < width_; ++x) {
+            if (grid_[y][x]) grid_[y][x]->setLogger(logger);
+            if (neutrals_[y][x]) neutrals_[y][x]->setLogger(logger);
         }
     }
 }

@@ -1,7 +1,11 @@
+// NeutralObjects.h
 #pragma once
 #include <string>
 #include <memory>
+#include <ostream>
+#include <istream>
 #include "Unit.h"
+#include "ILogger.h"
 
 class IInteractionStrategy {
 public:
@@ -32,16 +36,22 @@ class NeutralObject {
 protected:
     std::unique_ptr<IInteractionStrategy> strategy_;
     bool isConsumed_;
+    std::shared_ptr<ILogger> logger_;
+
 public:
     explicit NeutralObject(std::unique_ptr<IInteractionStrategy> strategy = nullptr);
     virtual ~NeutralObject() = default;
 
+    void setLogger(std::shared_ptr<ILogger> logger) { logger_ = std::move(logger); }
     void setStrategy(std::unique_ptr<IInteractionStrategy> strategy);
     bool isConsumed() const { return isConsumed_; }
 
     virtual std::string getName() const = 0;
     virtual char getSymbol() const = 0;
     virtual void interact(Unit& unit) = 0;
+
+    friend std::ostream& operator<<(std::ostream& os, const NeutralObject& obj);
+    static std::unique_ptr<NeutralObject> parse(std::istream& is);
 };
 
 Unit& operator+=(Unit& unit, NeutralObject& obj);

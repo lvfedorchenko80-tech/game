@@ -1,3 +1,4 @@
+// Commands.h
 #pragma once
 #include <string>
 
@@ -76,6 +77,21 @@ class ResearchCommand : public ICommand {
     std::string techName_;
 public:
     ResearchCommand(GameFacade& facade, std::string tech);
+    std::string execute() override;
+};
+
+class SetLoggerCommand : public ICommand {
+    std::string loggerType_;
+    std::string filename_;
+public:
+    SetLoggerCommand(GameFacade& facade, std::string type, std::string filename = "game_log.txt");
+    std::string execute() override;
+};
+
+class SetFormatCommand : public ICommand {
+    std::string formatType_;
+public:
+    SetFormatCommand(GameFacade& facade, std::string format);
     std::string execute() override;
 };
 

@@ -1,17 +1,24 @@
+// GameFacade.h
 #pragma once
 #include <string>
 #include <memory>
 #include "GameMediator.h"
 #include "Handlers.h"
+#include "LoggingProxy.h"
 
 class GameFacade {
 private:
     GameMediator mediator_;
     std::unique_ptr<Handler> chainHead_;
+    std::shared_ptr<LoggingProxy> logger_;
     bool running_;
 
 public:
     GameFacade(GameField& field, Base& base);
+
+    std::shared_ptr<LoggingProxy> getLogger() const { return logger_; }
+    std::string setLogger(const std::string& type, const std::string& filename = "game_log.txt");
+    std::string setFormat(const std::string& formatType);
 
     std::string processInput(const std::string& input);
     bool isRunning() const { return running_; }
@@ -30,4 +37,3 @@ public:
     std::string nextTurn();
     std::string getHelp() const;
 };
-

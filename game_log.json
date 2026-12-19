@@ -1,0 +1,10 @@
+[2026-12-19T16:02:57] [INFO] [USER] set_format json
+{"timestamp":"2026-12-19T16:02:57","level":"INFO","source":"USER","message":"build barracks at 0,1"}
+{"timestamp":"2026-12-19T16:02:57","level":"INFO","source":"BASE","message":"Spent 80 resources, remaining 310"}
+{"timestamp":"2026-12-19T16:02:57","level":"INFO","source":"BASE","message":"Constructed building 'Казарма' (ID=1) at (0,1)"}
+{"timestamp":"2026-12-19T16:02:57","level":"INFO","source":"USER","message":"set_logger null"}
+[2026-12-19T16:05:53] [INFO] [USER] set_format json
+{"timestamp":"2026-12-19T16:05:53","level":"INFO","source":"USER","message":"build barracks at 0,1"}
+{"timestamp":"2026-12-19T16:05:53","level":"INFO","source":"BASE","message":"Spent 80 resources, remaining 310"}
+{"timestamp":"2026-12-19T16:05:53","level":"INFO","source":"BASE","message":"Constructed building 'Казарма' (ID=1) at (0,1)"}
+{"timestamp":"2026-12-19T16:05:53","level":"INFO","source":"USER","message":"set_logger null"}

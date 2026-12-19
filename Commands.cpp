@@ -1,3 +1,4 @@
+// Commands.cpp
 #include "Commands.h"
 #include "GameFacade.h"
 #include <utility>
@@ -46,6 +47,16 @@ ResearchCommand::ResearchCommand(GameFacade& facade, std::string tech)
     : ICommand(facade), techName_(std::move(tech)) {
 }
 std::string ResearchCommand::execute() { return facade_.research(techName_); }
+
+SetLoggerCommand::SetLoggerCommand(GameFacade& facade, std::string type, std::string filename)
+    : ICommand(facade), loggerType_(std::move(type)), filename_(std::move(filename)) {
+}
+std::string SetLoggerCommand::execute() { return facade_.setLogger(loggerType_, filename_); }
+
+SetFormatCommand::SetFormatCommand(GameFacade& facade, std::string format)
+    : ICommand(facade), formatType_(std::move(format)) {
+}
+std::string SetFormatCommand::execute() { return facade_.setFormat(formatType_); }
 
 std::string StatsCommand::execute() { return facade_.getStats(); }
 std::string NextTurnCommand::execute() { return facade_.nextTurn(); }

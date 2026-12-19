@@ -1,7 +1,10 @@
+// Terrain.h
 #pragma once
 #include <string>
 #include <unordered_map>
+#include <memory>
 #include "Unit.h"
+#include "ILogger.h"
 
 class Terrain {
 public:
@@ -63,6 +66,7 @@ class TerrainProxy : public Terrain {
 private:
     const Terrain* realTerrain_;
     bool enableLogging_;
+    std::shared_ptr<ILogger> logger_;
     mutable std::unordered_map<std::string, bool> passCache_;
     mutable std::unordered_map<std::string, int> defenseCache_;
 
@@ -70,10 +74,10 @@ private:
 public:
     explicit TerrainProxy(const Terrain* realTerrain, bool enableLogging = true);
 
+    void setLogger(std::shared_ptr<ILogger> logger) { logger_ = std::move(logger); }
     std::string getName() const override;
     char getSymbol() const override;
     bool canPass(const Unit& unit) const override;
     double getSpeedMultiplier(const Unit& unit) const override;
     int getDefenseBonus(const Unit& unit) const override;
 };
-

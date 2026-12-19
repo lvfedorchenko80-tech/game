@@ -1,13 +1,52 @@
+// GameFacade.cpp
 #include "GameFacade.h"
+#include <exception>
 
 GameFacade::GameFacade(GameField& field, Base& base)
-    : mediator_(field, base), running_(true) {
+    : mediator_(field, base),
+    logger_(std::make_shared<LoggingProxy>()),
+    running_(true) {
     chainHead_ = buildCommandChain(*this);
+    base.setLogger(logger_);
+    field.getMap().setLogger(logger_);
+    for (Unit* u : field) {
+        if (u) u->setLogger(logger_);
+    }
+}
+
+std::string GameFacade::setLogger(const std::string& type, const std::string& filename) {
+    try {
+        logger_->setLoggerFromString(type, filename);
+        if (type == "file") {
+            return "Логгер переключён на файл: " + filename;
+        }
+        return "Логгер переключён на: " + type;
+    }
+    catch (const std::exception& ex) {
+        return std::string("Ошибка настройки логгера: ") + ex.what();
+    }
+}
+
+std::string GameFacade::setFormat(const std::string& formatType) {
+    try {
+        logger_->setFormatterFromString(formatType);
+        return "Формат логирования изменён на: " + formatType;
+    }
+    catch (const std::exception& ex) {
+        return std::string("Ошибка настройки формата: ") + ex.what();
+    }
 }
 
 std::string GameFacade::processInput(const std::string& input) {
     if (!chainHead_) return "Ошибка: цепочка обработчиков не инициализирована.";
-    return chainHead_->handle(input);
+    if (logger_ && !input.empty()) {
+        logger_->log(LogEvent("INFO", "USER", input));
+    }
+    std::string result = chainHead_->handle(input);
+    if (logger_ && result.rfind("Ошибка", 0) == 0) {
+        logger_->log(LogEvent("ERROR", "USER", result));
+    }
+    return result;
 }
 
 std::string GameFacade::createUnit(const std::string& unitType, int x, int y) {
@@ -65,6 +104,8 @@ std::string GameFacade::getHelp() const {
         "  heal unit <targetId> by <sourceId>         - вылечить юнита (от лазарета или союзника)\n"
         "  build <type> at <x>,<y>                    - построить здание (barracks, academy, infirmary)\n"
         "  research <tech>                            - изучить улучшение (forging, plating)\n"
+        "  set_logger <console|file [file]|null>      - переключить приемник логов\n"
+        "  set_format <text|json|csv>                 - переключить формат логов\n"
         "  stats                                      - показать статистику базы, зданий и юнитов\n"
         "  turn                                       - завершить ход\n"
         "  exit                                       - выход из игры";

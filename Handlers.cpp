@@ -1,3 +1,4 @@
+// Handlers.cpp
 #include "Handlers.h"
 #include "GameFacade.h"
 #include <sstream>
@@ -187,6 +188,42 @@ public:
     }
 };
 
+class LoggingConfigHandler : public Handler {
+public:
+    using Handler::Handler;
+    std::string handle(const std::string& input) override {
+        auto t = tokenize(input);
+        if (t.empty()) return Handler::handle(input);
+        std::string cmd = toLower(t.at(0));
+
+        if (cmd == "set_logger") {
+            if (t.size() == 2) {
+                return SetLoggerCommand(facade_, toLower(t.at(1))).execute();
+            }
+            if (t.size() == 3) {
+                std::string arg1 = toLower(t.at(1));
+                std::string arg2 = toLower(t.at(2));
+                if (arg1 == "file") {
+                    return SetLoggerCommand(facade_, "file", t.at(2)).execute();
+                }
+                if (arg1 == "console" && arg2 == "null") {
+                    return SetLoggerCommand(facade_, "null").execute();
+                }
+            }
+            return "Ошибка формата. Используйте: set_logger <console|file <filename>|null|console null>";
+        }
+
+        if (cmd == "set_format") {
+            if (t.size() != 2) {
+                return "Ошибка формата. Используйте: set_format <text|json|csv>";
+            }
+            return SetFormatCommand(facade_, toLower(t.at(1))).execute();
+        }
+
+        return Handler::handle(input);
+    }
+};
+
 class SystemHandler : public Handler {
 public:
     using Handler::Handler;
@@ -212,8 +249,10 @@ std::unique_ptr<Handler> buildCommandChain(GameFacade& facade) {
     auto h7 = std::make_unique<HealHandler>(facade);
     auto h8 = std::make_unique<BuildHandler>(facade);
     auto h9 = std::make_unique<ResearchHandler>(facade);
-    auto h10 = std::make_unique<SystemHandler>(facade);
+    auto h10 = std::make_unique<LoggingConfigHandler>(facade);
+    auto h11 = std::make_unique<SystemHandler>(facade);
 
+    h10->setNext(std::move(h11));
     h9->setNext(std::move(h10));
     h8->setNext(std::move(h9));
     h7->setNext(std::move(h8));

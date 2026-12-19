@@ -1,8 +1,9 @@
+// Terrain.cpp
 #include "Terrain.h"
 #include <iostream>
 
 TerrainProxy::TerrainProxy(const Terrain* realTerrain, bool enableLogging)
-    : realTerrain_(realTerrain), enableLogging_(enableLogging) {
+    : realTerrain_(realTerrain), enableLogging_(enableLogging), logger_(nullptr) {
 }
 
 std::string TerrainProxy::makeKey(const Unit& unit) const {
@@ -31,9 +32,16 @@ bool TerrainProxy::canPass(const Unit& unit) const {
     }
 
     if (enableLogging_) {
-        std::cout << "[TerrainProxy] Ïðîâåðêà ïðîõîäà (" << realTerrain_->getName()
-            << ") äëÿ " << unit.getType() << " (ID=" << unit.getId() << "): "
-            << (allowed ? "ÐÀÇÐÅØÅÍÎ" : "ÇÀÏÐÅÙÅÍÎ") << "\n";
+        if (logger_) {
+            logger_->log(LogEvent("INFO", "ENV",
+                "Terrain '" + realTerrain_->getName() + "' pass check for " + unit.getType()
+                + " (ID=" + std::to_string(unit.getId()) + "): " + (allowed ? "ALLOWED" : "DENIED")));
+        }
+        else {
+            std::cout << "[TerrainProxy] Ïðîâåðêà ïðîõîäà (" << realTerrain_->getName()
+                << ") äëÿ " << unit.getType() << " (ID=" << unit.getId() << "): "
+                << (allowed ? "ÐÀÇÐÅØÅÍÎ" : "ÇÀÏÐÅÙÅÍÎ") << "\n";
+        }
     }
     return allowed;
 }
